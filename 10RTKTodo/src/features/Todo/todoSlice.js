@@ -4,7 +4,8 @@ export const initialState  = {
     todos: [{
         id:1,
         text:"hello world"
-    }]
+    }],
+    editTodo: null,
 }
 
 export const todoSlice = createSlice({
@@ -23,10 +24,15 @@ export const todoSlice = createSlice({
             state.todos=state.todos.filter((todo) => todo.id !== action.payload
         )},
         updateTodo: (state,action)=>{
-            state.todos=state.todos.map((todo)=>(todo.id === action.payload ? {...todo,text:action.payload.text} : todo ))
+            state.todos=state.todos.map((todo)=>(todo.id === action.payload.id ? {...todo,text:action.payload.text} : todo ))
+        },
+        setEditTodo: (state,action)=>{
+            state.editTodo = action.payload
         }
+        
+
     }
 
 })
-export const {addTodo,removeTodo,updateTodo} = todoSlice.actions
+export const {addTodo,removeTodo,updateTodo,setEditTodo} = todoSlice.actions
 export default todoSlice.reducer
