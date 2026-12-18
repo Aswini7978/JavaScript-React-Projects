@@ -1,26 +1,41 @@
 import { useEffect, useState } from "react"
+import { useDispatch } from 'react-redux'
+import { login, logout } from './storage/authSlice'
+import authService from './appwrite/auth'
+import { Footer, Header } from "./component"
+//import {outlet} from 'react-router-dom'
+
 
 function App() {
-  const [ipAddress, setIpAddress] = useState("")
+
+  const [loading, setLoading] = useState(true)
+  const dispatch = useDispatch()
 
   useEffect(() => {
-    const apiUrl = import.meta.env.VITE_APP_URL
-
-    fetch(apiUrl)
-      .then((response) => response.text())
-      .then((data) => {
-        setIpAddress(data)
+    authService.getCurrentUser()
+      .then((userData) => {
+        if (userData) {
+          dispatch(login({ userData }))
+        }
+        else {
+          dispatch(logout())
+        }
       })
-      
-
+      .finally(() => { setLoading(false) })
   }, [])
 
-  return (
-    <>
-      <h1>Welcome to Your App</h1>
-      <h2>{ipAddress}</h2>
-    </>
-  )
+
+  return !loading ? (
+    <div className="min-h-screen flex flex-wrap content-between bg-gray-400">
+      <div className="w-full block">
+        <Header />
+        <main>
+          {/* <outlet/> */}
+        </main>
+        <Footer />
+      </div>
+    </div>
+  ) : null;
 }
 
 export default App
